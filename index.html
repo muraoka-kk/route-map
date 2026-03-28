@@ -122,13 +122,30 @@ function loadRoutes(){
     .then(data=>{
       map.data.addGeoJson(data);
 
-      map.data.setStyle({
-        strokeColor:"#ff3b30",
-        strokeOpacity:0.9,
-        strokeWeight:4
+      map.data.setStyle(function(feature){
+        return {
+          strokeColor:"#ff3b30",
+          strokeOpacity:0.9,
+          strokeWeight:4,
+          clickable:true
+        };
+      });
+
+      map.data.addListener("click", function(e){
+        const name = e.feature.getProperty("name") || "名称なし";
+
+        infoWindow.setContent(
+          '<div style="font-size:14px;line-height:1.6;"><b>' + name + '</b></div>'
+        );
+        infoWindow.setPosition(e.latLng);
+        infoWindow.open(map);
       });
 
       setStatus("路線表示OK");
+    })
+    .catch(err=>{
+      console.error(err);
+      setStatus("読み込みエラー");
     });
 }
 
